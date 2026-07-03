@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Header, { LivePill } from "../components/Header";
+import { getKey } from "../lib/apiKeys";
+import TryYourKey from "../components/TryYourKey";
 
 const SYSTEM = `You are an enterprise CRM conversation intelligence engine used by Fortune 500 companies.
 Analyse the business chat provided and respond in EXACTLY this structured format - no extra text, no preamble:
@@ -88,19 +90,14 @@ export default function Analyze() {
   const [loading,  setLoading] = useState(false);
   const [error,    setError]   = useState("");
   const [modelIdx, setModelIdx]= useState(0);
+  const [keyTick,  setKeyTick] = useState(0);
 
   const selectedModel = MODELS[modelIdx];
+  const apiKey = useMemo(() => getKey("openrouter"), [keyTick]);
 
   async function analyse() {
-    if (!text.trim()) return;
+    if (!text.trim() || !apiKey) return;
     setLoading(true); setError(""); setResult(null);
-
-    const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
-    if (!apiKey) {
-      setError("Live analysis isn't available in this deployment.");
-      setLoading(false);
-      return;
-    }
 
     try {
       const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -186,11 +183,19 @@ export default function Analyze() {
               {error && (
                 <div style={{ marginTop:10, padding:"10px 14px", background:"var(--red-50)", borderRadius:8, fontSize:12, color:"var(--red-600)", lineHeight:1.5 }}>{error}</div>
               )}
+              {!apiKey && (
+                <TryYourKey
+                  keyName="openrouter"
+                  label="Try it live:"
+                  placeholder="Paste your OpenRouter API key"
+                  onSaved={() => setKeyTick(t => t + 1)}
+                />
+              )}
               <button
                 className="btn btn-primary"
                 style={{ marginTop:14, width:"100%", justifyContent:"center", fontSize:14, padding:"10px 0" }}
                 onClick={analyse}
-                disabled={loading || !text.trim()}
+                disabled={loading || !text.trim() || !apiKey}
               >
                 {loading ? `Analysing with ${selectedModel.label}…` : "Analyse with AI"}
               </button>

@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import Header, { LivePill } from "../components/Header";
 import { pct, riskTier } from "../lib/insights";
+import { getKey } from "../lib/apiKeys";
+import TryYourKey from "../components/TryYourKey";
 
 /* ── Models ─────────────────────────────────────────────────────── */
 const MODELS = [
@@ -111,7 +113,8 @@ When referencing a conversation, cite its ScaleDown summary to support your answ
 Be concise and executive-focused. If data is insufficient, say so clearly.`;
 
 export default function AskAI({ processed }) {
-  const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY || "";
+  const [keyTick, setKeyTick] = useState(0);
+  const apiKey = useMemo(() => getKey("openrouter"), [keyTick]);
 
   const datasets = useMemo(() =>
     [...new Set((processed||[]).map(r=>r.dataset).filter(Boolean))],
@@ -143,7 +146,7 @@ export default function AskAI({ processed }) {
     setLoading(true);
 
     if (!apiKey) {
-      setMessages(m => [...m, { role:"ai", text:"Live chat isn't available in this deployment." }]);
+      setMessages(m => [...m, { role:"ai", text:"Add your own OpenRouter API key above to try live chat." }]);
       setLoading(false);
       return;
     }
@@ -272,11 +275,19 @@ export default function AskAI({ processed }) {
                 <div style={{ fontSize:13, color:"var(--slate-500)", marginBottom:4 }}>
                   Scope: <strong style={{ color:"var(--slate-700)" }}>{dsLabel}</strong>
                 </div>
-                <div style={{ fontSize:12, color:"var(--slate-400)" }}>
+                <div style={{ fontSize:12, color:"var(--slate-400)", marginBottom:14 }}>
                   {sdCount > 0
                     ? `${sdCount} SLM summaries in context - answers grounded in actual conversation content`
                     : "Abstractive summaries aren't available for this dataset yet"}
                 </div>
+                {!apiKey && (
+                  <TryYourKey
+                    keyName="openrouter"
+                    label="Try it live:"
+                    placeholder="Paste your OpenRouter API key"
+                    onSaved={() => setKeyTick(t => t + 1)}
+                  />
+                )}
               </div>
             )}
             {messages.map((m,i)=>(
