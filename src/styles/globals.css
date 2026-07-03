@@ -1,0 +1,67 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Blues */
+  --blue-950: #002152;
+  --blue-900: #003a80;
+  --blue-800: #0052ad;
+  --blue-700: #006ad9;
+  --blue-600: #0083ff;
+  --blue-500: #1a8dff;
+  --blue-400: #3399ff;
+  --blue-300: #66b3ff;
+  --blue-200: #99cdff;
+  --blue-100: #cce6ff;
+  --blue-50:  #e6f4ff;
+
+  /* Neutrals - Chakra UI gray scale */
+  --slate-950: #0d1117;
+  --slate-900: #171923;
+  --slate-800: #1a202c;
+  --slate-700: #2d3748;
+  --slate-600: #4a5568;
+  --slate-500: #718096;
+  --slate-400: #a0aec0;
+  --slate-300: #cbd5e0;
+  --slate-200: #e2e8f0;
+  --slate-100: #edf2f7;
+  --slate-50:  #f7fafc;
+  --white:     #ffffff;
+
+  /* Semantic - Chakra UI scales */
+  --green-600: #2f855a; --green-100: #c6f6d5; --green-50: #f0fff4;
+  --red-600:   #c53030; --red-100:   #fed7d7; --red-50:   #fff5f5;
+  --amber-600: #c05621; --amber-100: #feebc8; --amber-50:  #fffaf0;
+  --purple-600:#6b46c1; --purple-100:#e9d8fd;
+  --teal-600:  #2c7a7b; --teal-100:  #b2f5ea; --teal-50:   #e6fffa;
+  --sky-600:   #0084d1; --sky-100:   #bee3f8;
+
+  /* Sizing */
+  --sidebar-w: 232px;
+  --header-h:  64px;
+  --radius:    8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / .05);
+  --shadow:    0 1px 3px 0 rgb(0 0 0 / .10), 0 1px 2px -1px rgb(0 0 0 / .10);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .10), 0 2px 4px -2px rgb(0 0 0 / .10);
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--slate-900);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { cursor: pointer; border: none; background: none; font: inherit; }
+select { font: inherit; }
+input  { font: inherit; }
+a { text-decoration: none; color: inherit; }
+
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes bounce  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pipulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
