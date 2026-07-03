@@ -1,14 +1,13 @@
 const NAV = [
   { id: "overview",       label: "Manager Overview",     icon: IconGrid },
   { id: "conversations",  label: "Conversations",        icon: IconChat },
-  { id: "escalation",     label: "Escalation Center",    icon: IconZap,    badgeKey: "critical" },
   { id: "journey",        label: "Journey Analytics",    icon: IconFunnel },
   { id: "topics",         label: "Topic Intelligence",   icon: IconCluster },
   { id: "askai",          label: "Ask Your Data",        icon: IconSparkle },
   { id: "analyze",        label: "Analyze Conversation", icon: IconScan },
 ];
 
-export default function Sidebar({ page, setPage, badges = {}, onClearCache }) {
+export default function Sidebar({ page, setPage, onClearCache }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -22,7 +21,7 @@ export default function Sidebar({ page, setPage, badges = {}, onClearCache }) {
       </div>
 
       <nav className="sidebar-nav">
-        {NAV.map(({ id, label, icon: Icon, badgeKey }) => (
+        {NAV.map(({ id, label, icon: Icon }) => (
           <div
             key={id}
             className={`sidebar-item${page === id ? " active" : ""}`}
@@ -30,9 +29,6 @@ export default function Sidebar({ page, setPage, badges = {}, onClearCache }) {
           >
             <Icon />
             <span>{label}</span>
-            {badgeKey && badges[badgeKey] != null && (
-              <span className="sidebar-badge">{badges[badgeKey]}</span>
-            )}
           </div>
         ))}
       </nav>
@@ -52,9 +48,6 @@ function IconGrid() {
 }
 function IconChat() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
-}
-function IconZap() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
 }
 function IconFunnel() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>;

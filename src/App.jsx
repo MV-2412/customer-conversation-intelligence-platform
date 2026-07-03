@@ -112,12 +112,9 @@ export default function App() {
       scaledownKey={import.meta.env.VITE_SCALEDOWN_API_KEY || ""} />;
   }
 
-  const highRisk = processed.filter(r => r.risk_score >= 8).length;
-  const badges   = { critical: highRisk };
-
   return (
     <div className="shell">
-      <Sidebar page={page} setPage={goToPage} badges={badges} onClearCache={clearCache} />
+      <Sidebar page={page} setPage={goToPage} onClearCache={clearCache} />
       <main className="main">
         {page === "overview"    && <Overview          processed={processed} onNavigate={goToPage} />}
         {page === "conversations"&& <Conversations    processed={processed} />}
