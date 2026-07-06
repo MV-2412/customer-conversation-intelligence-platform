@@ -44,10 +44,43 @@ Return exactly these keys:
   "summary":              "<2-3 sentence abstractive summary>"
 }`;
 
+// The model occasionally emits a raw, unescaped control character (usually a
+// literal newline) inside a string value instead of "\n" - technically
+// invalid JSON that makes JSON.parse throw "Bad control character in string
+// literal" and fail the whole conversation. Escape control chars, but only
+// while inside a string, so real formatting whitespace between tokens is
+// left untouched.
+function sanitizeJson(str) {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (inString) {
+      if (escaped) { out += ch; escaped = false; continue; }
+      if (ch === "\\") { out += ch; escaped = true; continue; }
+      if (ch === '"') { inString = false; out += ch; continue; }
+      const code = ch.charCodeAt(0);
+      if (code <= 0x1f) {
+        if (ch === "\n") out += "\\n";
+        else if (ch === "\r") out += "\\r";
+        else if (ch === "\t") out += "\\t";
+        else out += "\\u" + code.toString(16).padStart(4, "0");
+        continue;
+      }
+      out += ch;
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function parseResponse(raw) {
   const s = raw.indexOf("{"), e = raw.lastIndexOf("}");
   if (s === -1 || e === -1) throw new Error("no JSON object found");
-  return JSON.parse(raw.slice(s, e + 1));
+  return JSON.parse(sanitizeJson(raw.slice(s, e + 1)));
 }
 
 async function processOne(conv, apiKey) {
@@ -57,6 +90,7 @@ async function processOne(conv, apiKey) {
     agent:           conv.agentName,
     status:          conv.status,
     createdAt:       conv.createdAt,
+    updatedAt:       conv.updatedAt,
     text:            conv.text,
   };
 

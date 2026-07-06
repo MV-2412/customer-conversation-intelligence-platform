@@ -15,33 +15,43 @@ export function riskTier(score) {
   return "low";
 }
 
-// All hex values below are from Chakra UI's palette.
-export const RISK_COLOR = { critical: "#c53030", medium: "#c05621", low: "#2f855a" };
-export const RISK_BG    = { critical: "#fed7d7", medium: "#feebc8", low: "#c6f6d5" };
+// Monochrome palette: severity reads through shade, not hue. Blue = good,
+// grey = neutral/caution, near-black = worst - a gradient rather than a
+// traffic-light of colors.
+export const RISK_COLOR = { critical: "#171923", medium: "#4a5568", low: "#1a8dff" };
+export const RISK_BG    = { critical: "#e2e8f0", medium: "#edf2f7", low: "#e6f4ff" };
 export const RISK_LABEL = { critical: "Critical", medium: "High Risk", low: "Low Risk" };
 
 export function riskColor(score) { return RISK_COLOR[riskTier(score)]; }
 export function riskBg(score)    { return RISK_BG[riskTier(score)]; }
 export function riskLabel(score) { return RISK_LABEL[riskTier(score)]; }
 
-export const SENTIMENT_COLOR = { Positive: "#2f855a", Neutral: "#a0aec0", Negative: "#c53030" };
-export const SENTIMENT_BG    = { Positive: "#c6f6d5", Neutral: "#edf2f7", Negative: "#fed7d7" };
+// Sentiment is the one place hue carries meaning - brand green for positive,
+// a subtle (desaturated) red for negative - everything else in the app stays
+// on blue/grey/black variants so sentiment reads as the one signal that pops.
+export const SENTIMENT_COLOR = { Positive: "#2f855a", Neutral: "#a0aec0", Negative: "#c0524f" };
+export const SENTIMENT_BG    = { Positive: "#e6f6ec", Neutral: "#edf2f7", Negative: "#f7e8e7" };
 
+// Categorical (not severity-ordered) - a light-to-dark blue ramp through the
+// early funnel stages, settling into grey/black for the stages that carry
+// the most support load and risk.
 export const STAGE_COLOR = {
-  "Initial Inquiry": "#6b46c1",
-  "Research":        "#0083ff",
-  "Purchase":        "#2c7a7b",
-  "Post-Purchase":   "#2f855a",
-  "Support":         "#c05621",
-  "Retention":       "#c53030",
+  "Initial Inquiry": "#66b3ff",
+  "Research":        "#1a8dff",
+  "Purchase":        "#006ad9",
+  "Post-Purchase":   "#003a80",
+  "Support":         "#4a5568",
+  "Retention":       "#171923",
 };
 
-// Severity-ordered, not alphabetical: green (done) → blue (in progress) → amber (stalled) → red (critical).
+// Severity-ordered, not alphabetical: blue (done) -> lighter blue (in progress) -> grey (stalled) -> black (critical).
+// A distinct, deeper blue than other "good" indicators elsewhere (risk, AI
+// accents) so different domains don't all blur into one identical shade.
 export const RESOLUTION_COLOR = {
-  "Resolved":            "#2f855a",
-  "Partially Resolved":  "#0083ff",
-  "Unresolved":          "#c05621",
-  "Escalation Required": "#c53030",
+  "Resolved":            "#006ad9",
+  "Partially Resolved":  "#3399ff",
+  "Unresolved":          "#a0aec0",
+  "Escalation Required": "#171923",
 };
 
 export function cleanAgent(a) {
@@ -90,13 +100,13 @@ export function clusterByLabel(items, getLabel, merge) {
 // name string instead - the same team name always renders the same color.
 const TEAM_PALETTE = [
   { color: "#0083ff", bg: "#cce6ff" },
-  { color: "#2c7a7b", bg: "#b2f5ea" },
-  { color: "#6b46c1", bg: "#e9d8fd" },
-  { color: "#c53030", bg: "#fed7d7" },
-  { color: "#2f855a", bg: "#c6f6d5" },
-  { color: "#c05621", bg: "#feebc8" },
-  { color: "#00a3c4", bg: "#c4f1f9" },
-  { color: "#b83280", bg: "#fed7e2" },
+  { color: "#4a5568", bg: "#e2e8f0" },
+  { color: "#006ad9", bg: "#99cdff" },
+  { color: "#2d3748", bg: "#cbd5e0" },
+  { color: "#1a8dff", bg: "#e6f4ff" },
+  { color: "#718096", bg: "#edf2f7" },
+  { color: "#0052ad", bg: "#cce6ff" },
+  { color: "#171923", bg: "#e2e8f0" },
 ];
 
 function teamSlot(team) {

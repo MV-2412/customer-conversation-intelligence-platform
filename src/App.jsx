@@ -1,12 +1,9 @@
 import { useState, useEffect } from "react";
-import Sidebar             from "./components/Sidebar";
-import Overview           from "./pages/Overview";
+import TopBar             from "./components/TopBar";
+import CommandCenter      from "./pages/CommandCenter";
 import Conversations      from "./pages/Conversations";
 import EscalationCenter   from "./pages/EscalationCenter";
-import JourneyAnalytics   from "./pages/JourneyAnalytics";
-import TopicIntelligence  from "./pages/TopicIntelligence";
-import AskAI              from "./pages/AskAI";
-import Analyze            from "./pages/Analyze";
+import AskAIWidget        from "./components/AskAIWidget";
 import Pipeline           from "./pages/Pipeline";
 import { parseDataset }   from "./lib/parseRaw";
 
@@ -21,18 +18,25 @@ const PRECOMPUTED_FILE = `${BASE}data/processed/analyzed.json`;
 const STORAGE_KEY = "crm_intel_v5";
 
 export default function App() {
-  const [page,               setPage]              = useState("overview");
-  const [escalationDataset,  setEscalationDataset]  = useState("all");
+  const [page,       setPage]       = useState("command"); // command | conversations | escalation
+  const [navContext, setNavContext] = useState({ dataset:"all", search:"", stage:"" });
   const [rawData,   setRawData]   = useState(null);
   const [processed, setProcessed] = useState(null);
   const [loadErr,   setLoadErr]   = useState("");
 
-  // Every navigation action explicitly states its target dataset scope
-  // (defaulting to "all") so a stale scope from a previous cross-page jump
-  // never leaks into a plain sidebar click.
-  function goToPage(id, dataset = "all") {
-    setEscalationDataset(dataset);
-    setPage(id);
+  function goHome() { setPage("command"); }
+
+  // Every drill-down explicitly states its target dataset/search/stage scope
+  // (defaulting to "all"/"") so a stale filter from a previous jump never
+  // leaks into the next one.
+  function goToEscalation(dataset = "all") {
+    setNavContext({ dataset, search:"", stage:"" });
+    setPage("escalation");
+  }
+
+  function goToConversations({ dataset = "all", search = "", stage = "" } = {}) {
+    setNavContext({ dataset, search, stage });
+    setPage("conversations");
   }
 
   useEffect(() => {
@@ -92,7 +96,7 @@ export default function App() {
         <div style={{ background:"var(--white)", padding:36, borderRadius:14, maxWidth:500, border:"1px solid var(--slate-200)", boxShadow:"var(--shadow-md)" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
             <div style={{ width:36, height:36, borderRadius:10, background:"var(--red-50)", border:"1px solid var(--red-100)", display:"flex", alignItems:"center", justifyContent:"center" }}>
-              <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 3v5M8 11v1" stroke="#dc2626" strokeWidth="1.5" strokeLinecap="round"/><circle cx="8" cy="8" r="6.5" stroke="#dc2626" strokeWidth="1.3"/></svg>
+              <svg viewBox="0 0 16 16" fill="none" width="16" height="16"><path d="M8 3v5M8 11v1" stroke="#171923" strokeWidth="1.5" strokeLinecap="round"/><circle cx="8" cy="8" r="6.5" stroke="#171923" strokeWidth="1.3"/></svg>
             </div>
             <div style={{ fontSize:16, fontWeight:700, color:"var(--slate-900)" }}>Data Load Error</div>
           </div>
@@ -114,16 +118,16 @@ export default function App() {
 
   return (
     <div className="shell">
-      <Sidebar page={page} setPage={goToPage} onClearCache={clearCache} />
+      <TopBar
+        onBack={page !== "command" ? goHome : undefined}
+        onReset={page === "command" ? clearCache : undefined}
+      />
       <main className="main">
-        {page === "overview"    && <Overview          processed={processed} onNavigate={goToPage} />}
-        {page === "conversations"&& <Conversations    processed={processed} />}
-        {page === "escalation"  && <EscalationCenter  processed={processed} initialDataset={escalationDataset} />}
-        {page === "journey"     && <JourneyAnalytics  processed={processed} />}
-        {page === "topics"      && <TopicIntelligence processed={processed} />}
-        {page === "askai"       && <AskAI             processed={processed} />}
-        {page === "analyze"     && <Analyze />}
+        {page === "command"       && <CommandCenter    processed={processed} onNavigateEscalation={goToEscalation} onNavigateConversations={goToConversations} />}
+        {page === "conversations" && <Conversations    processed={processed} initialDataset={navContext.dataset} initialSearch={navContext.search} initialStage={navContext.stage} />}
+        {page === "escalation"    && <EscalationCenter processed={processed} initialDataset={navContext.dataset} />}
       </main>
+      <AskAIWidget processed={processed} />
     </div>
   );
 }

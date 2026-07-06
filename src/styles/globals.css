@@ -28,18 +28,18 @@
   --slate-50:  #f7fafc;
   --white:     #ffffff;
 
-  /* Semantic - Chakra UI scales */
-  --green-600: #2f855a; --green-100: #c6f6d5; --green-50: #f0fff4;
-  --red-600:   #c53030; --red-100:   #fed7d7; --red-50:   #fff5f5;
-  --amber-600: #c05621; --amber-100: #feebc8; --amber-50:  #fffaf0;
-  --purple-600:#6b46c1; --purple-100:#e9d8fd;
-  --teal-600:  #2c7a7b; --teal-100:  #b2f5ea; --teal-50:   #e6fffa;
-  --sky-600:   #0084d1; --sky-100:   #bee3f8;
+  /* Semantic - monochrome: severity/brand reads through shade (blue -> grey -> black), not hue */
+  --green-600: #006ad9; --green-100: #cce6ff; --green-50: #e6f4ff;
+  --red-600:   #171923; --red-100:   #e2e8f0; --red-50:   #edf2f7;
+  --amber-600: #4a5568; --amber-100: #edf2f7; --amber-50:  #f7fafc;
+  --purple-600:#0052ad; --purple-100:#cce6ff;
+  --teal-600:  #006ad9; --teal-100:  #cce6ff; --teal-50:   #e6f4ff;
+  --sky-600:   #0083ff; --sky-100:   #cce6ff;
 
   /* Sizing */
   --sidebar-w: 232px;
   --header-h:  64px;
-  --radius:    8px;
+  --radius:    10px;
   --radius-lg: 12px;
 
   /* Shadows */

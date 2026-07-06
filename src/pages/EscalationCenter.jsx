@@ -2,13 +2,13 @@ import { useState, useMemo } from "react";
 import Header, { LivePill, DatasetTabs } from "../components/Header";
 import MetaItem from "../components/MetaItem";
 import { summarize } from "../lib/scaledown";
-import { pct, riskTier, RISK_COLOR, RISK_BG } from "../lib/insights";
+import { pct, riskTier, RISK_COLOR, RISK_BG, SENTIMENT_COLOR, SENTIMENT_BG } from "../lib/insights";
 import { useDatasetScope } from "../lib/useDatasetScope";
 
 const TIER_CFG = {
-  critical: { label:"Critical",  bg:RISK_BG.critical, color:RISK_COLOR.critical, border:"#fc8181" },
-  medium:   { label:"High",      bg:RISK_BG.medium,   color:RISK_COLOR.medium,   border:"#f6ad55" },
-  low:      { label:"Monitor",   bg:RISK_BG.low,      color:RISK_COLOR.low,      border:"#9ae6b4" },
+  critical: { label:"Critical",  bg:RISK_BG.critical, color:RISK_COLOR.critical, border:"#718096" },
+  medium:   { label:"High",      bg:RISK_BG.medium,   color:RISK_COLOR.medium,   border:"#cbd5e0" },
+  low:      { label:"Monitor",   bg:RISK_BG.low,      color:RISK_COLOR.low,      border:"#99cdff" },
 };
 
 const PAGE_SIZE = 6;
@@ -118,7 +118,7 @@ export default function EscalationCenter({ processed, initialDataset = "all" }) 
             { key:"monitor",  label:`Monitor (${monitor.length})` },
           ].map(({key,label})=>(
             <button key={key} onClick={()=>{setFilter(key);setVisibleCount(PAGE_SIZE);}} style={{
-              padding:"7px 14px", borderRadius:8, fontSize:12, fontWeight:600,
+              padding:"7px 14px", borderRadius:20, fontSize:12, fontWeight:600,
               border:"1px solid var(--slate-200)", cursor:"pointer",
               background:filter===key?"var(--blue-600)":"var(--white)",
               color:filter===key?"#fff":"var(--slate-600)",
@@ -128,7 +128,7 @@ export default function EscalationCenter({ processed, initialDataset = "all" }) 
             <>
               <div style={{ width:1, height:20, background:"var(--slate-200)" }}/>
               <select value={team} onChange={e=>{setTeam(e.target.value);setVisibleCount(PAGE_SIZE);}} style={{
-                padding:"6px 10px", borderRadius:8, fontSize:12, fontWeight:600,
+                padding:"6px 10px", borderRadius:20, fontSize:12, fontWeight:600,
                 border:"1px solid var(--slate-200)", background:"var(--white)", color:"var(--slate-600)", cursor:"pointer",
               }}>
                 <option value="all">All teams</option>
@@ -167,7 +167,7 @@ export default function EscalationCenter({ processed, initialDataset = "all" }) 
                     <span style={{ padding:"2px 9px", borderRadius:10, fontSize:10.5, fontWeight:700, background:tier.bg, color:tier.color, border:`1px solid ${tier.border}`, flexShrink:0 }}>
                       {tier.label}
                     </span>
-                    <span style={{ padding:"2px 9px", borderRadius:10, fontSize:10.5, fontWeight:600, background:"var(--slate-100)", color:"var(--slate-600)", flexShrink:0 }}>
+                    <span style={{ padding:"2px 9px", borderRadius:10, fontSize:10.5, fontWeight:600, background:SENTIMENT_BG[r.sentiment]||"var(--slate-100)", color:SENTIMENT_COLOR[r.sentiment]||"var(--slate-600)", flexShrink:0 }}>
                       {r.sentiment}
                     </span>
                     <svg viewBox="0 0 12 12" fill="none" width="10" height="10" style={{ transform:isOpen?"rotate(180deg)":"none", transition:"transform .2s", flexShrink:0 }}>
@@ -187,8 +187,8 @@ export default function EscalationCenter({ processed, initialDataset = "all" }) 
 
                       <div style={{ display:"flex", gap:10 }}>
                         {r.reason && (
-                          <div style={{ flex:1, background:"#fff5f5", borderLeft:"3px solid #c53030", borderRadius:"0 8px 8px 0", padding:"9px 14px" }}>
-                            <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#c53030", marginBottom:3 }}>Risk Signal</div>
+                          <div style={{ flex:1, background:"#edf2f7", borderLeft:"3px solid #171923", borderRadius:"0 8px 8px 0", padding:"9px 14px" }}>
+                            <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#171923", marginBottom:3 }}>Risk Signal</div>
                             <div style={{ fontSize:12, color:"var(--slate-700)", lineHeight:1.6 }}>{r.reason}</div>
                           </div>
                         )}
@@ -202,15 +202,15 @@ export default function EscalationCenter({ processed, initialDataset = "all" }) 
 
                       {/* ScaleDown summary */}
                       {(r.summary || scaledownKey) && r.text && (
-                        <div style={{ marginTop:8, background:"#faf5ff", borderLeft:"3px solid #6b46c1", borderRadius:"0 8px 8px 0", padding:"9px 14px" }}>
+                        <div style={{ marginTop:8, background:"#e6f4ff", borderLeft:"3px solid #0052ad", borderRadius:"0 8px 8px 0", padding:"9px 14px" }}>
                           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:s.text?6:0 }}>
-                            <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#6b46c1" }}>SLM · Conversation Summary</div>
+                            <div style={{ fontSize:9, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#0052ad" }}>SLM · Conversation Summary</div>
                             {!s.text && !s.loading && (
-                              <button onClick={()=>fetchSummary(r)} style={{ fontSize:9, fontWeight:700, padding:"2px 8px", borderRadius:6, border:"none", background:"#6b46c1", color:"#fff", cursor:"pointer" }}>Summarize</button>
+                              <button onClick={()=>fetchSummary(r)} style={{ fontSize:9, fontWeight:700, padding:"2px 8px", borderRadius:6, border:"none", background:"#0052ad", color:"#fff", cursor:"pointer" }}>Summarize</button>
                             )}
                           </div>
-                          {s.loading && <div style={{ fontSize:11, color:"#6b46c1" }}>Summarising…</div>}
-                          {s.error   && <div style={{ fontSize:11, color:"#c53030" }}>{s.error}</div>}
+                          {s.loading && <div style={{ fontSize:11, color:"#0052ad" }}>Summarising…</div>}
+                          {s.error   && <div style={{ fontSize:11, color:"#171923" }}>{s.error}</div>}
                           {s.text    && <div style={{ fontSize:12, color:"var(--slate-700)", lineHeight:1.6 }}>{s.text}</div>}
                         </div>
                       )}

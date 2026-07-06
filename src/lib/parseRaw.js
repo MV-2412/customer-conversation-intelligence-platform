@@ -47,6 +47,7 @@ export function parseConversation(conv, datasetKey) {
 
   const status    = conv.status || "UNKNOWN";
   const createdAt = conv.createdAt?.$date || conv.createdAt || "";
+  const updatedAt = conv.updatedAt?.$date || conv.updatedAt || "";
 
   const msgs = conv.messages || [];
 
@@ -89,6 +90,7 @@ export function parseConversation(conv, datasetKey) {
     agentName:    agentName || `Agent ${shortAgentId}`,
     status,
     createdAt,
+    updatedAt,
     dataset:      datasetKey,
     text:         lines.join("\n"),
     messageCount: lines.length,

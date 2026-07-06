@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { runPipeline } from "../lib/scaledownPipeline";
+import gallaboxLogo from "../assets/gallabox-logo.png";
 
 export default function Pipeline({ rawData, onComplete }) {
   const [phase,    setPhase]    = useState("idle"); // idle | analyzing | done | error
@@ -80,14 +81,8 @@ export default function Pipeline({ rawData, onComplete }) {
 
         {/* Brand */}
         <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <div style={{ width:44, height:44, borderRadius:12, background:"linear-gradient(135deg,#006ad9,#1a8dff)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 14px rgba(37,99,235,.3)", flexShrink:0 }}>
-            <svg viewBox="0 0 24 24" fill="none" width="19" height="19">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" fill="#fff"/>
-              <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/>
-            </svg>
-          </div>
+          <img src={gallaboxLogo} alt="Gallabox" style={{ height:44, width:"auto" }} />
           <div>
-            <div style={{ fontSize:17, fontWeight:800, color:"#171923" }}>Conversation Intelligence</div>
             <div style={{ fontSize:11, color:"#a0aec0" }}>Customer Conversation Intelligence Platform</div>
           </div>
           <div style={{ flex:1 }}/>
@@ -95,14 +90,14 @@ export default function Pipeline({ rawData, onComplete }) {
 
         {/* Card */}
         <div style={{ background:"#fff", borderRadius:16, border:"1px solid #e2e8f0", boxShadow:"0 4px 24px rgba(0,0,0,.07)", overflow:"hidden" }}>
-          <div style={{ height:3, background:"linear-gradient(90deg,#6b46c1,#9f7aea,#b794f4)" }}/>
+          <div style={{ height:3, background:"linear-gradient(90deg,#003a80,#0083ff,#99cdff)" }}/>
 
           {/* ── IDLE ── */}
           {phase === "idle" && (
             <div style={{ padding:"30px 32px", display:"flex", gap:24 }}>
               {/* Left */}
               <div style={{ flex:1 }}>
-                <div style={{ fontSize:10, fontWeight:700, color:"#6b46c1", textTransform:"uppercase", letterSpacing:".1em", marginBottom:7 }}>Ready to analyse</div>
+                <div style={{ fontSize:10, fontWeight:700, color:"#0052ad", textTransform:"uppercase", letterSpacing:".1em", marginBottom:7 }}>Ready to analyse</div>
                 <div style={{ fontSize:24, fontWeight:800, color:"#171923", marginBottom:5 }}>{totalConvos.toLocaleString()} conversations</div>
                 <div style={{ fontSize:12.5, color:"#718096", lineHeight:1.65, marginBottom:20 }}>
                   An SLM analyses each conversation directly - sentiment, risk, objective, resolution, journey stage, and an abstractive summary in a single structured pass. Results cached locally.
@@ -110,30 +105,30 @@ export default function Pipeline({ rawData, onComplete }) {
 
                 {rawData?.map(d => (
                   <div key={d.key} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 14px", borderRadius:9, background:"#f7fafc", border:"1px solid #e2e8f0", marginBottom:7 }}>
-                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#2f855a", boxShadow:"0 0 0 2px #c6f6d5", flexShrink:0 }}/>
+                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#0083ff", boxShadow:"0 0 0 2px #cce6ff", flexShrink:0 }}/>
                     <div style={{ flex:1 }}>
                       <div style={{ fontSize:12, fontWeight:700, color:"#1a202c" }}>{d.label}</div>
                       <div style={{ fontSize:10.5, color:"#a0aec0" }}>{d.parsed.length} conversations</div>
                     </div>
-                    <span style={{ fontSize:9, fontWeight:700, padding:"2px 8px", borderRadius:6, background:"#f0fff4", color:"#2f855a", border:"1px solid #9ae6b4" }}>Ready</span>
+                    <span style={{ fontSize:9, fontWeight:700, padding:"2px 8px", borderRadius:6, background:"#e6f4ff", color:"#0083ff", border:"1px solid #99cdff" }}>Ready</span>
                   </div>
                 ))}
 
-                <div style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 13px", borderRadius:8, background:sdKey?"#f0fff4":"#fff5f5", border:`1px solid ${sdKey?"#9ae6b4":"#feb2b2"}`, marginBottom:16, marginTop:4 }}>
-                  <span style={{ width:6, height:6, borderRadius:"50%", background:sdKey?"#2f855a":"#c53030", flexShrink:0 }}/>
-                  <span style={{ fontSize:11.5, fontWeight:600, color:sdKey?"#276749":"#c53030" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 13px", borderRadius:8, background:sdKey?"#e6f4ff":"#edf2f7", border:`1px solid ${sdKey?"#99cdff":"#cbd5e0"}`, marginBottom:16, marginTop:4 }}>
+                  <span style={{ width:6, height:6, borderRadius:"50%", background:sdKey?"#0083ff":"#171923", flexShrink:0 }}/>
+                  <span style={{ fontSize:11.5, fontWeight:600, color:sdKey?"#0052ad":"#171923" }}>
                     {sdKey ? "Ready to run" : "Live pipeline unavailable in this deployment"}
                   </span>
                 </div>
 
-                {error && <div style={{ fontSize:12, color:"#c53030", padding:"9px 13px", background:"#fff5f5", borderRadius:8, border:"1px solid #feb2b2", marginBottom:14 }}>{error}</div>}
+                {error && <div style={{ fontSize:12, color:"#171923", padding:"9px 13px", background:"#edf2f7", borderRadius:8, border:"1px solid #cbd5e0", marginBottom:14 }}>{error}</div>}
 
                 <button onClick={start} disabled={!sdKey} style={{
                   width:"100%", padding:"13px 0", borderRadius:10, border:"none",
-                  background:sdKey?"linear-gradient(135deg,#553c9a,#6b46c1)":"#e2e8f0",
+                  background:sdKey?"linear-gradient(135deg,#003a80,#0052ad)":"#e2e8f0",
                   color:sdKey?"#fff":"#a0aec0", fontSize:13.5, fontWeight:700,
                   cursor:sdKey?"pointer":"not-allowed",
-                  boxShadow:sdKey?"0 4px 16px rgba(124,58,237,.3)":"none",
+                  boxShadow:sdKey?"0 4px 16px rgba(0,82,173,.3)":"none",
                 }}>
                   Run Pipeline →
                 </button>
@@ -143,12 +138,12 @@ export default function Pipeline({ rawData, onComplete }) {
               <div style={{ width:185, flexShrink:0, display:"flex", flexDirection:"column", gap:10 }}>
                 <div style={{ fontSize:10, fontWeight:700, color:"#a0aec0", textTransform:"uppercase", letterSpacing:".1em", marginBottom:2 }}>Pipeline</div>
 
-                <PhaseCard icon="✦" color="#6b46c1" bg="#faf5ff" border="#d6bcfa"
+                <PhaseCard icon="✦" color="#0052ad" bg="#e6f4ff" border="#99cdff"
                   title="SLM"
                   desc="Structured analysis + summary, one call per conversation"
                   tag="Active"
-                  tagColor="#6b46c1"
-                  tagBg="#faf5ff"
+                  tagColor="#0052ad"
+                  tagBg="#e6f4ff"
                 />
                 <div style={{ marginTop:4, padding:"10px 12px", borderRadius:10, background:"#f7fafc", border:"1px solid #e2e8f0" }}>
                   {[["Workers","10 parallel"],["Calls","1 per conversation"],["Est.","~90–150s"]].map(([k,v])=>(
@@ -178,14 +173,14 @@ export default function Pipeline({ rawData, onComplete }) {
                       <svg width="96" height="96">
                         <circle cx="48" cy="48" r="38" fill="none" stroke="#e2e8f0" strokeWidth="7"/>
                         <circle cx="48" cy="48" r="38" fill="none"
-                          stroke={phase==="done"?"#2f855a":"#6b46c1"}
+                          stroke={phase==="done"?"#0083ff":"#0052ad"}
                           strokeWidth="7" strokeLinecap="round"
                           strokeDasharray={`${(pct/100)*circumference} ${circumference}`}
                           transform="rotate(-90 48 48)"
                           style={{ transition:"stroke-dasharray .5s ease, stroke .3s" }}
                         />
                         <text x="48" y="44" textAnchor="middle" fontSize="20" fontWeight="900"
-                          fill={phase==="done"?"#276749":"#553c9a"}>{pct}</text>
+                          fill={phase==="done"?"#0052ad":"#003a80"}>{pct}</text>
                         <text x="48" y="58" textAnchor="middle" fontSize="10" fontWeight="600" fill="#a0aec0">%</text>
                       </svg>
                     </div>
@@ -209,13 +204,13 @@ export default function Pipeline({ rawData, onComplete }) {
                     <PhaseBar
                       label="SLM · Structured Analysis"
                       done={done} total={total}
-                      color="#6b46c1" bg="#faf5ff"
+                      color="#0052ad" bg="#e6f4ff"
                       active={phase==="analyzing"}
                     />
                   </div>
 
                   {error && (
-                    <div style={{ marginTop:10, fontSize:12, color:"#c53030", padding:"9px 13px", background:"#fff5f5", borderRadius:8, border:"1px solid #feb2b2" }}>
+                    <div style={{ marginTop:10, fontSize:12, color:"#171923", padding:"9px 13px", background:"#edf2f7", borderRadius:8, border:"1px solid #cbd5e0" }}>
                       {error}
                     </div>
                   )}
@@ -234,7 +229,7 @@ export default function Pipeline({ rawData, onComplete }) {
                         <span style={{ fontSize:8.5, color:"#cbd5e0", fontFamily:"monospace", flexShrink:0, paddingTop:1 }}>{l.ts}</span>
                         <span style={{
                           fontSize:10.5, lineHeight:1.45,
-                          color: l.type==="done"?"#276749":l.type==="error"?"#c53030":l.type==="purple"?"#6b46c1":l.type==="warn"?"#c05621":l.type==="ok"?"#0083ff":"#4a5568",
+                          color: l.type==="done"?"#0052ad":l.type==="error"?"#171923":l.type==="purple"?"#0052ad":l.type==="warn"?"#4a5568":l.type==="ok"?"#0083ff":"#4a5568",
                           fontWeight: l.type==="done"||l.type==="error"?700:400,
                         }}>{l.msg}</span>
                       </div>
@@ -277,7 +272,7 @@ function PhaseBar({ label, done, total, color, bg, active }) {
           {active && <span style={{ width:5, height:5, borderRadius:"50%", background:color, animation:"pipulse 1.3s ease-in-out infinite" }}/>}
           <span style={{ fontSize:10.5, fontWeight:active?700:500, color:active?color:"#a0aec0" }}>{label}</span>
         </div>
-        <span style={{ fontSize:10, fontWeight:700, color:pct===100?"#276749":color }}>{pct}%</span>
+        <span style={{ fontSize:10, fontWeight:700, color:pct===100?"#0052ad":color }}>{pct}%</span>
       </div>
       <div style={{ height:5, background:bg, borderRadius:3, overflow:"hidden" }}>
         <div style={{ height:"100%", borderRadius:3, background:color, width:`${pct}%`, transition:"width .4s ease" }}/>

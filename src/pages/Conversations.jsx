@@ -53,7 +53,7 @@ function TranscriptLine({ line }) {
   const cfg = isAgent
     ? { bg:"#e6f4ff", color:"#0052ad", tag:"Agent" }
     : isBot
-    ? { bg:"#faf5ff", color:"#553c9a", tag:"Bot" }
+    ? { bg:"#cce6ff", color:"#003a80", tag:"Bot" }
     : { bg:"#f7fafc", color:"#2d3748", tag:"Customer" };
   return (
     <div style={{ display:"flex", justifyContent:isRight?"flex-end":"flex-start", marginBottom:6 }}>
@@ -66,18 +66,19 @@ function TranscriptLine({ line }) {
   );
 }
 
-export default function Conversations({ processed }) {
+export default function Conversations({ processed, initialDataset = "all", initialSearch = "", initialStage = "" }) {
   const scaledownKey = import.meta.env.VITE_SCALEDOWN_API_KEY || "";
 
-  const { datasets, tabCounts, ds, setDs } = useDatasetScope(processed);
+  const { datasets, tabCounts, ds, setDs } = useDatasetScope(processed, initialDataset);
 
-  const [search,        setSearch]        = useState("");
+  const [search,        setSearch]        = useState(initialSearch);
+  const [stageFilter,   setStageFilter]   = useState(initialStage);
   const [sentFilter,    setSentFilter]    = useState("All");
   const [selected,      setSelected]      = useState(null);
   const [showTranscript,setShowTranscript]= useState(false);
   const [summaries,     setSummaries]     = useState({});
 
-  function switchDs(next) { setDs(next); setSelected(null); setSentFilter("All"); setSearch(""); setShowTranscript(false); }
+  function switchDs(next) { setDs(next); setSelected(null); setSentFilter("All"); setSearch(""); setStageFilter(""); setShowTranscript(false); }
 
   function selectConv(i) {
     setSelected(prev => {
@@ -135,6 +136,7 @@ export default function Conversations({ processed }) {
   const filtered = useMemo(() => {
     let list = convos;
     if (sentFilter !== "All") list = list.filter(c=>c.sentiment===sentFilter);
+    if (stageFilter) list = list.filter(c=>c.stage===stageFilter);
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(c =>
@@ -144,7 +146,7 @@ export default function Conversations({ processed }) {
       );
     }
     return list;
-  }, [convos, sentFilter, search]);
+  }, [convos, sentFilter, stageFilter, search]);
 
   const sel = selected != null ? filtered[selected] : null;
   const transcriptLines = sel?.text?.split("\n").filter(Boolean) || [];
@@ -163,6 +165,11 @@ export default function Conversations({ processed }) {
           <div style={{ padding:"10px 12px", borderBottom:"1px solid var(--slate-100)", display:"flex", flexDirection:"column", gap:6 }}>
             <input className="input" placeholder="Search objective, ID, agent…"
               value={search} onChange={e=>{setSearch(e.target.value);setSelected(null);}} style={{fontSize:12}}/>
+            {stageFilter && (
+              <div className="stage-filter-chip" onClick={()=>setStageFilter("")}>
+                Stage: {stageFilter} <span>✕</span>
+              </div>
+            )}
             <div style={{ display:"flex", gap:4 }}>
               {["All","Positive","Neutral","Negative"].map(s=>(
                 <button key={s} onClick={()=>{setSentFilter(s);setSelected(null);}} style={{
@@ -190,7 +197,7 @@ export default function Conversations({ processed }) {
                     <span className="conv-id" style={{ fontSize:9.5 }}>{c.id}</span>
                     <div style={{ display:"flex", gap:4 }}>
                       {c.analysisFailed
-                        ? <span style={{ fontSize:9, fontWeight:700, padding:"1px 7px", borderRadius:8, background:"#feebc8", color:"#c05621" }}>Failed</span>
+                        ? <span style={{ fontSize:9, fontWeight:700, padding:"1px 7px", borderRadius:8, background:"#e2e8f0", color:"#171923" }}>Failed</span>
                         : <>
                             <span style={{ fontSize:10, fontWeight:700, padding:"1px 7px", borderRadius:8, background:SENTIMENT_BG[c.sentiment], color:SENTIMENT_COLOR[c.sentiment] }}>{c.sentiment}</span>
                             <span style={{ fontSize:10, fontWeight:700, padding:"1px 7px", borderRadius:8, background:riskBg(c.risk), color:riskColor(c.risk) }}>{c.risk}/10</span>
@@ -201,7 +208,7 @@ export default function Conversations({ processed }) {
                   <div style={{ fontSize:12, fontWeight:600, color:"var(--slate-800)", lineHeight:1.4, marginBottom:5, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{c.objective}</div>
                   <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
                     {c.stage && (
-                      <span style={{ fontSize:9, fontWeight:700, padding:"1px 7px", borderRadius:6, background:`${STAGE_COLOR[c.stage]||"#553c9a"}15`, color:STAGE_COLOR[c.stage]||"#553c9a" }}>{c.stage}</span>
+                      <span style={{ fontSize:9, fontWeight:700, padding:"1px 7px", borderRadius:6, background:`${STAGE_COLOR[c.stage]||"#171923"}15`, color:STAGE_COLOR[c.stage]||"#171923" }}>{c.stage}</span>
                     )}
                     <span style={{ fontSize:9, fontWeight:700, padding:"1px 7px", borderRadius:6, background:riskBg(c.risk), color:riskColor(c.risk) }}>{riskLabel(c.risk)}</span>
                   </div>
@@ -246,8 +253,8 @@ export default function Conversations({ processed }) {
                   </div>
                   <div style={{ display:"flex", gap:5, flexWrap:"wrap", justifyContent:"flex-end" }}>
                     {sel.dataset && <span style={{ fontSize:10, fontWeight:600, padding:"3px 9px", borderRadius:8, background:"var(--slate-100)", color:"var(--slate-600)" }}>{sel.dataset}</span>}
-                    {sel.stage && <span style={{ fontSize:10, fontWeight:700, padding:"3px 9px", borderRadius:8, background:`${STAGE_COLOR[sel.stage]||"#553c9a"}15`, color:STAGE_COLOR[sel.stage]||"#553c9a" }}>{sel.stage}</span>}
-                    <span style={{ fontSize:10, fontWeight:700, padding:"3px 9px", borderRadius:8, background:sel.resolution==="Resolved"?"#c6f6d5":"#fed7d7", color:sel.resolution==="Resolved"?"#2f855a":"#c53030" }}>{sel.resolution}</span>
+                    {sel.stage && <span style={{ fontSize:10, fontWeight:700, padding:"3px 9px", borderRadius:8, background:`${STAGE_COLOR[sel.stage]||"#171923"}15`, color:STAGE_COLOR[sel.stage]||"#171923" }}>{sel.stage}</span>}
+                    <span style={{ fontSize:10, fontWeight:700, padding:"3px 9px", borderRadius:8, background:sel.resolution==="Resolved"?"#cce6ff":"#e2e8f0", color:sel.resolution==="Resolved"?"#006ad9":"#171923" }}>{sel.resolution}</span>
                   </div>
                 </div>
                 <div style={{ fontSize:15, fontWeight:700, color:"var(--slate-900)", lineHeight:1.5 }}>{sel.objective}</div>
@@ -257,16 +264,16 @@ export default function Conversations({ processed }) {
               </div>
 
               {/* ScaleDown AI Summary */}
-              <div style={{ background:"var(--white)", borderRadius:12, border:"1px solid #d6bcfa", overflow:"hidden" }}>
-                <div style={{ padding:"8px 14px", background:"#faf5ff", borderBottom:"1px solid #d6bcfa", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+              <div style={{ background:"var(--white)", borderRadius:12, border:"1px solid #99cdff", overflow:"hidden" }}>
+                <div style={{ padding:"8px 14px", background:"#e6f4ff", borderBottom:"1px solid #99cdff", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#6b46c1", display:"inline-block" }}/>
-                    <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#6b46c1" }}>SLM · AI Summary</span>
+                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#0052ad", display:"inline-block" }}/>
+                    <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#0052ad" }}>SLM · AI Summary</span>
                   </div>
                   {!selSummary.text && !selSummary.loading && (sel.pipelineSummary || scaledownKey) && (
                     <button onClick={() => fetchSummary(sel)} style={{
                       padding:"3px 10px", borderRadius:7, fontSize:10, fontWeight:700, border:"none",
-                      background:"#6b46c1", color:"#fff", cursor:"pointer",
+                      background:"#0052ad", color:"#fff", cursor:"pointer",
                     }}>
                       Summarize
                     </button>
@@ -279,14 +286,14 @@ export default function Conversations({ processed }) {
                     </div>
                   )}
                   {selSummary.loading && (
-                    <div style={{ display:"flex", alignItems:"center", gap:8, fontSize:12, color:"#6b46c1" }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:8, fontSize:12, color:"#0052ad" }}>
                       <div style={{ display:"flex", gap:3 }}>
-                        {[0,1,2].map(j => <span key={j} style={{ width:6, height:6, borderRadius:"50%", background:"#6b46c1", display:"inline-block", animation:`bounce 1.2s ${j*.2}s ease-in-out infinite` }}/>)}
+                        {[0,1,2].map(j => <span key={j} style={{ width:6, height:6, borderRadius:"50%", background:"#0052ad", display:"inline-block", animation:`bounce 1.2s ${j*.2}s ease-in-out infinite` }}/>)}
                       </div>
                       SLM is summarising…
                     </div>
                   )}
-                  {selSummary.error && <div style={{ fontSize:12, color:"#c53030" }}>{selSummary.error}</div>}
+                  {selSummary.error && <div style={{ fontSize:12, color:"#171923" }}>{selSummary.error}</div>}
                   {selSummary.text  && <div style={{ fontSize:13, color:"var(--slate-800)", lineHeight:1.7 }}>{selSummary.text}</div>}
                 </div>
               </div>
@@ -299,10 +306,10 @@ export default function Conversations({ processed }) {
 
               {/* Risk signal */}
               {sel.reason && (
-                <div style={{ background:"var(--white)", borderRadius:12, border:"1px solid #fc8181", overflow:"hidden" }}>
-                  <div style={{ padding:"8px 14px", background:"#fff5f5", borderBottom:"1px solid #feb2b2", display:"flex", alignItems:"center", gap:6 }}>
-                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#c53030", display:"inline-block" }}/>
-                    <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#c53030" }}>Risk Signal</span>
+                <div style={{ background:"var(--white)", borderRadius:12, border:"1px solid #a0aec0", overflow:"hidden" }}>
+                  <div style={{ padding:"8px 14px", background:"#edf2f7", borderBottom:"1px solid #cbd5e0", display:"flex", alignItems:"center", gap:6 }}>
+                    <span style={{ width:7, height:7, borderRadius:"50%", background:"#171923", display:"inline-block" }}/>
+                    <span style={{ fontSize:10, fontWeight:700, textTransform:"uppercase", letterSpacing:".07em", color:"#171923" }}>Risk Signal</span>
                   </div>
                   <div style={{ padding:"12px 16px", fontSize:13, color:"var(--slate-700)", lineHeight:1.65 }}>{sel.reason}</div>
                 </div>
